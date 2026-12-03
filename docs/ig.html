@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Gratitude – Daily Journal on Google Play</title>
+<!--
+  Link z bio na Instagramie (adres bez znakow %, bo Instagram psuje je przy zapisie).
+  Wbudowana przegladarka Instagrama otwiera linki play.google.com jako strone WWW,
+  a nie w aplikacji Sklep Play. Ta strona na Androidzie od razu otwiera Sklep Play
+  przez intent:// (scheme market), a przycisk robi to samo po kliknieciu.
+  Na innych urzadzeniach przycisk prowadzi do zwyklej strony Google Play.
+  Znacznik: utm_source=instagram, utm_medium=bio (widoczny w Play Console).
+-->
+<style>
+  :root {
+    --bg: #FBF6F0; --text: #263A32; --muted: #6E6860;
+    --accent: #3E6654; --on-accent: #FFFFFF; --gold: #ECAF44;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #141A17; --text: #EDE9E2; --muted: #9AA29B; --accent: #7FA48C; --on-accent: #141A17; --gold: #E9B45C; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 32px 20px; background: var(--bg); color: var(--text); text-align: center;
+    font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 26rem; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-size: 2rem; line-height: 1.15; margin: 0; }
+  .spark { color: var(--gold); }
+  p { margin: 0; color: var(--muted); }
+  .play { display: inline-block; padding: 16px 28px; border-radius: 12px; background: var(--accent);
+    color: var(--on-accent); text-decoration: none; font-weight: 700; font-size: 1.1rem; }
+  .small { font-size: .9rem; }
+  .small a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Gratitude – Daily Journal <span class="spark" aria-hidden="true">✦</span></h1>
+  <p id="status">Opening Google Play…</p>
+  <a class="play" id="open" href="https://play.google.com/store/apps/details?id=com.bartoszkubiak.wdziecznosc&amp;referrer=utm_source%3Dinstagram%26utm_medium%3Dbio">Open in Google Play</a>
+  <p class="small">Free journal app for Android.<br>
+    Nothing happens? <a id="web" href="https://play.google.com/store/apps/details?id=com.bartoszkubiak.wdziecznosc&amp;referrer=utm_source%3Dinstagram%26utm_medium%3Dbio">Open the store page</a></p>
+</main>
+<script>
+  (function () {
+    var web = document.getElementById('web').href;
+    var isAndroid = /Android/i.test(navigator.userAgent);
+    if (!isAndroid) {
+      document.getElementById('status').textContent = 'Available on Google Play for Android.';
+      return;
+    }
+    // market:// przez intent: otwiera aplikacje Sklep Play; gdy jej nie ma, wraca do strony WWW.
+    var intent = 'intent://details?id=com.bartoszkubiak.wdziecznosc' +
+      '&referrer=utm_source%3Dinstagram%26utm_medium%3Dbio' +
+      '#Intent;scheme=market;package=com.android.vending;' +
+      'S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
+    document.getElementById('open').href = intent;
+    window.location.href = intent;
+    setTimeout(function () {
+      document.getElementById('status').textContent = 'Tap the button to open Google Play.';
+    }, 1500);
+  })();
+</script>
+</body>
+</html>
