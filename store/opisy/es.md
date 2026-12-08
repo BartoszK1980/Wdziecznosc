@@ -4,35 +4,45 @@
 Gratitud – Diario
 
 ## Krotki opis (max 80)
-Diario de gratitud: unas líneas cada día. Con texto, fotos o tu voz.
+Diario de gratitud y estado de ánimo. Un minuto al día: texto, foto o voz.
 
 ## Pelny opis (max 4000)
-Gratitud es un sencillo diario de gratitud en el que cada día anotas aquello por lo que estás agradecido. Basta un minuto, incluso en los días en que poco ha salido bien.
+Gratitud es un sencillo diario de gratitud con registro del estado de ánimo. Cada día anotas algunos buenos momentos con texto, fotos o tu voz. Basta un minuto, incluso en los días que no han sido perfectos. Todas las funciones son gratuitas y una suscripción opcional elimina los anuncios.
 
-Fijarse con regularidad en lo bueno es uno de los hábitos más sencillos para sentirse mejor. Esta aplicación no juzga ni mete prisa: simplemente te da un espacio para unas frases.
+Fijarse en lo bueno es uno de los hábitos de autocuidado más sencillos. Esta aplicación no juzga ni mete prisa. Te da espacio para unas frases y, con el tiempo, se convierten en un diario personal de buenos momentos al que puedes volver en los días difíciles.
 
-QUÉ PUEDES ANOTAR
-• Hasta diez cosas al día por las que estás agradecido
+Cómo funciona
+• Abre la aplicación por la noche o con el café de la mañana
+• Escribe una o varias cosas que agradeces
+• Añade una foto, una nota de voz y tu estado de ánimo, si quieres
+• Un recordatorio diario te ayuda a mantener el hábito
+
+Qué puedes guardar
+• Hasta diez cosas que agradeces cada día
 • Hasta tres fotos en cada una
-• Una nota de voz cuando es más fácil decirlo que escribirlo
+• Una nota de voz, cuando es más fácil decirlo que escribirlo
 • Tu estado de ánimo, categorías y una nota para todo el día
 • Días favoritos a los que quieras volver
 
-REPASO Y ESTADÍSTICAS
-• Lista de días con buscador y filtros
-• Calendario: puedes completar entradas hasta una semana atrás
-• Racha de días seguidos, evolución del ánimo y lo que más agradeces
+Estado de ánimo y estadísticas
+• Un gráfico muestra cómo cambia tu estado de ánimo con el tiempo
+• Tu racha de días y lo que más agradeces
+• Una lista de tus días con buscador y filtros
+• Un calendario: completa entradas hasta una semana atrás
 
-TUS ENTRADAS ESTÁN SEGURAS
-• Funciona sin conexión: todo se guarda al instante en el teléfono
-• La copia en la nube recupera tus entradas en un teléfono nuevo
-• Bloqueo con huella o reconocimiento facial
+Un diario privado
+• Funciona sin conexión: las entradas se guardan al instante en el móvil
+• Copia de seguridad automática en la nube; añade tu correo electrónico para recuperar tus entradas en un móvil nuevo
+• Bloqueo con huella dactilar o reconocimiento facial
 • Exporta todas tus entradas a un archivo
-• No leemos tus entradas, no las vendemos ni las usamos para publicidad
+• No leemos tus entradas, no las vendemos ni las usamos para publicidad. La versión gratuita utiliza Google AdMob, que trata los datos publicitarios como se describe en la política de privacidad
 
-A TU MANERA
+A tu manera
 • Recordatorio diario a la hora que elijas
-• Tema claro y oscuro, y seis colores
+• Tema claro y oscuro y seis colores
 • Siete idiomas
 
-La aplicación es gratuita y contiene anuncios. Una suscripción anual los elimina por completo; todas las funciones están disponibles también sin ella.
+Para quién es
+Para quien quiere empezar un diario pero no tiene tiempo para entradas largas. Para quien practica mindfulness, cuida su salud mental o simplemente busca un momento diario de reflexión que dure un minuto.
+
+La versión gratuita muestra anuncios. Una suscripción anual los elimina por completo, y todas las funciones están disponibles también sin ella.
