@@ -4,35 +4,45 @@
 Gratitude – Journal
 
 ## Krotki opis (max 80)
-Journal de gratitude : quelques lignes par jour, en texte, photo ou voix.
+Journal de gratitude et d'humeur. Une minute par jour : texte, photo ou voix.
 
 ## Pelny opis (max 4000)
-Gratitude est un journal de gratitude simple où vous notez chaque jour ce pour quoi vous êtes reconnaissant. Une minute suffit, même les jours où peu de choses se sont bien passées.
+Gratitude est un journal de gratitude simple avec suivi de l'humeur. Chaque jour, notez quelques bons moments en texte, en photo ou à la voix. Une minute suffit, même les jours qui n'ont pas été parfaits. Toutes les fonctionnalités sont gratuites, et un abonnement facultatif supprime les publicités.
 
-Remarquer régulièrement ce qui va bien est l'une des habitudes les plus simples pour se sentir mieux. Cette application ne juge pas et ne presse pas : elle vous offre simplement un espace pour quelques phrases.
+Remarquer ce qui va bien est l'une des habitudes de bien-être les plus simples. Cette application ne juge pas et ne presse pas. Elle vous offre un espace pour quelques phrases, qui deviennent avec le temps un journal intime des bons moments, à relire les jours plus difficiles.
 
-CE QUE VOUS POUVEZ NOTER
-• Jusqu'à dix choses par jour pour lesquelles vous êtes reconnaissant
-• Jusqu'à trois photos pour chacune
-• Une note vocale, quand il est plus facile de parler que d'écrire
+Comment ça marche
+• Ouvrez l'application le soir ou avec votre café du matin
+• Écrivez une ou plusieurs choses pour lesquelles vous dites merci
+• Ajoutez une photo, une note vocale et votre humeur si vous le souhaitez
+• Un rappel quotidien vous aide à garder l'habitude
+
+Ce que vous pouvez noter
+• Jusqu'à dix motifs de gratitude par jour
+• Jusqu'à trois photos pour chacun
+• Une note vocale, quand c'est plus facile à dire qu'à écrire
 • Votre humeur, des catégories et une note pour toute la journée
-• Des journées favorites auxquelles revenir
+• Des jours favoris auxquels revenir
 
-RELIRE ET SUIVRE SES PROGRÈS
-• Liste des jours avec recherche et filtres
-• Calendrier : complétez vos entrées jusqu'à une semaine en arrière
-• Série de jours consécutifs, évolution de l'humeur et ce qui vous rend le plus reconnaissant
+Suivi de l'humeur et statistiques
+• Un graphique montre l'évolution de votre humeur
+• Votre série de jours et ce pour quoi vous dites le plus souvent merci
+• La liste de vos jours avec recherche et filtres
+• Un calendrier : complétez vos notes jusqu'à une semaine en arrière
 
-VOS ENTRÉES SONT EN SÉCURITÉ
-• Fonctionne hors connexion : tout est enregistré immédiatement sur le téléphone
-• La copie dans le cloud restaure vos entrées sur un nouveau téléphone
-• Verrouillage par empreinte ou reconnaissance faciale
-• Export de toutes vos entrées dans un fichier
-• Nous ne lisons pas vos entrées, ne les vendons pas et ne les utilisons pas pour la publicité
+Un journal privé
+• Fonctionne hors ligne : les notes sont enregistrées immédiatement sur le téléphone
+• Sauvegarde automatique dans le cloud ; ajoutez votre adresse e-mail pour retrouver vos notes sur un nouveau téléphone
+• Verrouillage par empreinte digitale ou reconnaissance faciale
+• Export de toutes vos notes dans un fichier
+• Nous ne lisons pas vos notes, ne les vendons pas et ne les utilisons pas à des fins publicitaires. La version gratuite utilise Google AdMob, qui traite des données publicitaires comme décrit dans la politique de confidentialité
 
-À VOTRE IMAGE
-• Rappel quotidien à l'heure de votre choix
-• Thème clair et sombre, et six couleurs
+À votre image
+• Un rappel quotidien à l'heure de votre choix
+• Thème clair et sombre et six couleurs
 • Sept langues
 
-L'application est gratuite et contient des publicités. Un abonnement annuel les supprime complètement ; toutes les fonctionnalités restent disponibles sans abonnement.
+Pour qui
+Pour celles et ceux qui veulent commencer un journal sans avoir le temps d'écrire de longues pages. Pour les personnes qui pratiquent la pleine conscience, prennent soin de leur santé mentale ou cherchent simplement un moment de réflexion quotidien d'une minute.
+
+La version gratuite affiche des publicités. Un abonnement annuel les supprime complètement, et toutes les fonctionnalités restent disponibles sans lui.
