@@ -7,9 +7,16 @@ import {
   useAudioRecorderState,
 } from 'expo-audio';
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type Ref,
+} from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, AppState, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { EntryPhoto } from './entry-photo';
 import { VoiceNote } from './voice-note';
@@ -46,13 +53,57 @@ const SAVE_DEBOUNCE_MS = 600;
 const THUMB = 52;
 const BADGE = 26;
 
-export function DayEditor({ date, editable = true }: { date: string; editable?: boolean }) {
+export type DayEditorHandle = {
+  /** Czy jakis wpisany tekst czeka jeszcze na zapis. */
+  hasPending: () => boolean;
+  /** Zapisuje od razu wszystko, co czeka. */
+  flush: () => Promise<void>;
+};
+
+export function DayEditor({
+  date,
+  editable = true,
+  ref,
+}: {
+  date: string;
+  editable?: boolean;
+  ref?: Ref<DayEditorHandle>;
+}) {
   const { t } = useTranslation();
   const colors = useTheme();
   const [day, setDay] = useState<Day | null>(null);
   /** Slot dopisany przyciskiem, jeszcze bez tresci — nie ma go w bazie. */
   const [draftSlot, setDraftSlot] = useState<Slot | null>(null);
   const timers = useRef(new Map<Slot, ReturnType<typeof setTimeout>>());
+  /**
+   * Tekst wpisany, ale jeszcze nie zapisany w bazie (czeka na debounce).
+   * Trzymamy go osobno, zeby przy wyjsciu z ekranu, zejsciu w tlo albo dodaniu
+   * pola zapisac go OD RAZU, zamiast wyrzucic razem z timerem.
+   */
+  const pending = useRef(new Map<Slot, { date: string; text: string }>());
+
+  const flushSlot = useCallback(async (slot: Slot) => {
+    const timer = timers.current.get(slot);
+    if (timer) clearTimeout(timer);
+    timers.current.delete(slot);
+    const unsaved = pending.current.get(slot);
+    if (!unsaved) return;
+    pending.current.delete(slot);
+    await saveText(unsaved.date, slot, unsaved.text);
+  }, []);
+
+  const flushAll = useCallback(async () => {
+    const slots = [...pending.current.keys()];
+    if (slots.length === 0) return;
+    await Promise.all(slots.map(flushSlot));
+    scheduleSync();
+  }, [flushSlot]);
+
+  useImperativeHandle(
+    ref,
+    () => ({ hasPending: () => pending.current.size > 0, flush: flushAll }),
+    [flushAll]
+  );
 
   // JEDEN rejestrator i JEDEN odtwarzacz na caly ekran, nie po jednym na wiersz.
   // Dziesiec wdziecznosci oznaczaloby dziesiec obiektow natywnych trzymajacych
@@ -69,6 +120,9 @@ export function DayEditor({ date, editable = true }: { date: string; editable?: 
   const [playingSlot, setPlayingSlot] = useState<Slot | null>(null);
 
   const reload = useCallback(async () => {
+    // Przeladowanie z bazy podmienia tekst w polach — najpierw zapisujemy to,
+    // co czeka, inaczej pole cofneloby sie do starszej wersji.
+    await flushAll();
     const loaded = await loadDay(date);
     setDay(loaded);
     // Pusty dzien od razu pokazuje jedno pole — inaczej uzytkownik widzialby
@@ -79,7 +133,7 @@ export function DayEditor({ date, editable = true }: { date: string; editable?: 
     if (editable && loaded.slots.length === 0) setDraftSlot(await nextFreeSlot(date));
     else setDraftSlot(null);
     return loaded;
-  }, [date, editable]);
+  }, [date, editable, flushAll]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- stan zmienia sie po await, nie synchronicznie
@@ -89,19 +143,34 @@ export function DayEditor({ date, editable = true }: { date: string; editable?: 
   // Po powrocie na ekran odswiezamy dane (mogl je zmienic pull z chmury), ale
   // NIE wtedy, gdy czeka niezapisany tekst — inaczej przeladowanie skasowaloby
   // to, co uzytkownik wlasnie wpisuje.
+  //
+  // Wyjscie z ekranu (strzalka wstecz, przejscie dalej) zapisuje oczekujacy
+  // tekst od razu. Samo odmontowanie przychodzi dopiero po animacji powrotu,
+  // a ekran listy odswieza sie wczesniej.
   useFocusEffect(
     useCallback(() => {
-      if (timers.current.size === 0) void reload();
-    }, [reload])
+      if (pending.current.size === 0) void reload();
+      return () => {
+        void flushAll();
+      };
+    }, [reload, flushAll])
   );
 
+  // Siatka bezpieczenstwa: odmontowanie bez wczesniejszego blur.
+  useEffect(
+    () => () => {
+      void flushAll();
+    },
+    [flushAll]
+  );
+
+  // Aplikacja w tle moze zostac ubita przez system, zanim minie debounce.
   useEffect(() => {
-    const pending = timers.current;
-    return () => {
-      pending.forEach(clearTimeout);
-      pending.clear();
-    };
-  }, []);
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') void flushAll();
+    });
+    return () => subscription.remove();
+  }, [flushAll]);
 
   const onChangeText = (slot: Slot, text: string) => {
     // Pisanie w slocie-szkicu materializuje go na liscie.
@@ -122,13 +191,13 @@ export function DayEditor({ date, editable = true }: { date: string; editable?: 
     });
     if (draftSlot === slot) setDraftSlot(null);
 
+    pending.current.set(slot, { date, text });
     const existing = timers.current.get(slot);
     if (existing) clearTimeout(existing);
     timers.current.set(
       slot,
       setTimeout(() => {
-        timers.current.delete(slot);
-        void saveText(date, slot, text).then(() => scheduleSync());
+        void flushSlot(slot).then(() => scheduleSync());
       }, SAVE_DEBOUNCE_MS)
     );
   };
@@ -306,6 +375,7 @@ export function DayEditor({ date, editable = true }: { date: string; editable?: 
         onPress: () => {
           timers.current.get(slot) && clearTimeout(timers.current.get(slot)!);
           timers.current.delete(slot);
+          pending.current.delete(slot);
           void clearSlot(date, slot)
             .then(reload)
             .then(() => scheduleSync());
@@ -315,7 +385,12 @@ export function DayEditor({ date, editable = true }: { date: string; editable?: 
     ]);
 
   const onAddSlot = async () => {
-    const slot = await nextFreeSlot(date);
+    // Pole, w ktorym przed chwila pisano, moze jeszcze nie byc w bazie (debounce).
+    // Bez zapisu i bez pominiecia pol z ekranu baza oddalaby TEN SAM numer:
+    // dwa wiersze z jednym kluczem i tekst nadpisywany w zlym polu.
+    const onScreen = day?.slots.map((s) => s.slot) ?? [];
+    await flushAll();
+    const slot = await nextFreeSlot(date, onScreen);
     if (slot === null) {
       Alert.alert(t('editor.addEntry'), t('editor.slotLimit', { count: MAX_SLOTS }));
       return;

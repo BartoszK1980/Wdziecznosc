@@ -110,16 +110,41 @@ export async function loadDay(date: string): Promise<Day> {
   return { date, slots };
 }
 
-/** Najnizszy wolny numer slotu, albo null gdy dzien jest pelny. */
-export async function nextFreeSlot(date: string): Promise<Slot | null> {
+/**
+ * Wolny numer slotu na kolejna wdziecznosc, albo null gdy dzien jest pelny.
+ *
+ * Zajety jest tylko slot Z TRESCIA. Usuniety wpis zostaje w bazie jako pusty
+ * wiersz (synchronizacja musi przeniesc usuniecie do chmury), ale jego numer
+ * wraca do puli — inaczej po kilku usunieciach dzien odmawialby kolejnego
+ * wpisu, choc licznik pokazuje mniej niz MAX_SLOTS.
+ *
+ * `alsoTaken` to sloty widoczne na ekranie, ktorych baza moze jeszcze nie znac.
+ */
+export async function nextFreeSlot(
+  date: string,
+  alsoTaken: Iterable<number> = []
+): Promise<Slot | null> {
   const db = await getDb();
   const used = await db.getAllAsync<{ slot: number }>(
-    'SELECT slot FROM entries WHERE entry_date = ?',
+    `SELECT e.slot FROM entries e WHERE e.entry_date = ? AND ${HAS_CONTENT}`,
     [date]
   );
-  const taken = new Set(used.map((row) => row.slot));
+  return pickFreeSlot([...used.map((row) => row.slot), ...alsoTaken]);
+}
+
+/**
+ * Najpierw pierwszy wolny numer ZA ostatnim zajetym — nowe pole pojawia sie
+ * na dole, przy przycisku, ktory je dodal. Dopiero gdy za nim nie ma miejsca,
+ * wracamy do luk po usunietych wpisach.
+ */
+export function pickFreeSlot(taken: Iterable<number>): Slot | null {
+  const set = new Set(taken);
+  const last = Math.max(0, ...set);
+  for (let slot = last + 1; slot <= MAX_SLOTS; slot++) {
+    if (!set.has(slot)) return slot;
+  }
   for (let slot = 1; slot <= MAX_SLOTS; slot++) {
-    if (!taken.has(slot)) return slot;
+    if (!set.has(slot)) return slot;
   }
   return null;
 }

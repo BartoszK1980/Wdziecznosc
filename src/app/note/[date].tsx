@@ -1,10 +1,10 @@
 import { Feather } from '@expo/vector-icons';
-import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { AppState, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { DayEditor } from '@/components/day-editor';
+import { DayEditor, type DayEditorHandle } from '@/components/day-editor';
 import { Card, Chip, Muted, SectionLabel } from '@/components/ui';
 import { Fonts, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { dateKey, EDIT_WINDOW_DAYS, isEditable, TAGS, type Tag } from '@/db/db';
@@ -61,20 +61,66 @@ export default function NoteScreen() {
     };
   }, [date]);
 
-  useEffect(() => {
-    const timer = noteTimer;
-    return () => {
-      if (timer.current) clearTimeout(timer.current);
-    };
+  /** Tresc notatki wpisana, ale jeszcze nie zapisana (czeka na debounce). */
+  const pendingNote = useRef<{ date: string; text: string } | null>(null);
+
+  // Zapis od razu, bez czekania na debounce. Wyjscie z ekranu, odmontowanie
+  // i zejscie w tlo nie moga wyrzucic tekstu wpisanego przed chwila.
+  const flushNote = useCallback(async () => {
+    if (noteTimer.current) clearTimeout(noteTimer.current);
+    noteTimer.current = null;
+    const unsaved = pendingNote.current;
+    if (!unsaved) return;
+    pendingNote.current = null;
+    await setNote(unsaved.date, unsaved.text);
+    scheduleSync();
   }, []);
+
+  const editorRef = useRef<DayEditorHandle>(null);
+
+  // Zamkniecie ekranu (strzalka wstecz, przycisk "wstecz" telefonu) czeka, az
+  // oczekujacy tekst trafi do bazy. Bez tego ekran glowny odswieza sie
+  // rownolegle z zapisem i pokazuje dzien jeszcze bez nowego wpisu.
+  useEffect(
+    () =>
+      navigation.addListener('beforeRemove', (event) => {
+        if (!pendingNote.current && !editorRef.current?.hasPending()) return;
+        event.preventDefault();
+        void Promise.allSettled([flushNote(), editorRef.current?.flush()]).then(() =>
+          navigation.dispatch(event.data.action)
+        );
+      }),
+    [navigation, flushNote]
+  );
+
+  // Siatka bezpieczenstwa tam, gdzie zamkniecia nie da sie wstrzymac (np. gest
+  // na iOS): blur, odmontowanie i zejscie aplikacji w tlo zapisuja od razu.
+  useFocusEffect(
+    useCallback(
+      () => () => {
+        void flushNote();
+      },
+      [flushNote]
+    )
+  );
+  useEffect(
+    () => () => {
+      void flushNote();
+    },
+    [flushNote]
+  );
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') void flushNote();
+    });
+    return () => subscription.remove();
+  }, [flushNote]);
 
   const onChangeNote = (text: string) => {
     setNoteState(text);
+    pendingNote.current = { date, text };
     if (noteTimer.current) clearTimeout(noteTimer.current);
-    noteTimer.current = setTimeout(() => {
-      noteTimer.current = null;
-      void setNote(date, text).then(() => scheduleSync());
-    }, SAVE_DEBOUNCE_MS);
+    noteTimer.current = setTimeout(() => void flushNote(), SAVE_DEBOUNCE_MS);
   };
 
   const onToggleTag = (tag: Tag) => {
@@ -140,7 +186,7 @@ export default function NoteScreen() {
 
           <View style={styles.field}>
             <SectionLabel>{t('editor.question')}</SectionLabel>
-            <DayEditor date={date} editable={editable} />
+            <DayEditor ref={editorRef} date={date} editable={editable} />
           </View>
 
           {editable || tags.length > 0 ? (
